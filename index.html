@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="ta" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Khata Keyboard Mic — பில் & கடன் கணக்கு</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans Tamil', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Clean print fallback layout for receipts */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-shell {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            #receipt-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Header -->
+    <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 flex items-center justify-center text-white shadow-md shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold truncate">Smart Khata Keyboard Mic — பில் & கடன் கணக்கு</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Gboard / OS Voice Typing • Direct PDF • WhatsApp Auto-Send Queue</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <!-- Auto-Send on PDF Toggle -->
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer">
+                    <input id="chk-auto-send-pdf" type="checkbox" checked class="rounded accent-emerald-600">
+                    PDF எடுத்ததும் தானாக அனுப்பு
+                </label>
+
+                <!-- Standalone HTML Download -->
+                <button type="button" onclick="downloadStandaloneHTML()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    ⬇ .html
+                </button>
+
+                <!-- Dark/Light Theme -->
+                <button type="button" onclick="toggleTheme()" aria-label="Toggle Theme" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">
+                    <svg class="w-4 h-4 hidden dark:block text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l1.41-1.41M19.07 4.93l1.41 1.41"/>
+                    </svg>
+                    <svg class="w-4 h-4 block dark:hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+
+        <!-- Toast Alert -->
+        <div id="toast" class="hidden rounded-xl px-4 py-3 text-sm font-semibold border flex items-center justify-between gap-3 no-print">
+            <span id="toast-msg"></span>
+            <button type="button" onclick="hideToast()" class="font-bold text-lg leading-none">&times;</button>
+        </div>
+
+        <!-- Keyboard Mic Control Box -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-2 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
+                            ⌨️ Keyboard Mic Box
+                        </span>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer">
+                            <input id="chk-autoadd" type="checkbox" checked class="rounded accent-emerald-600">
+                            Auto-Add on Enter / Pause
+                        </label>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                        போன் கீபோர்டில் உள்ள <strong>🎙️ மைக்</strong> அழுத்திப் பேசுங்கள்: <span class="font-semibold">“சர்க்கரை 100 கிராம் 10 ரூபாய்”</span>, <span class="font-semibold">“பால் 2 பாக்கெட் 50”</span>, <span class="font-semibold">“rice 2 kg 120”</span>, <span class="font-semibold">“கொடுத்தது 500”</span>.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button type="button" onclick="undoLast()" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold">
+                        ↩ Undo Last
+                    </button>
+                    <button type="button" onclick="parseKeyboardInput('சர்க்கரை 100 கிராம் 10 ரூபாய்')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                        + சர்க்கரை 100g ₹10
+                    </button>
+                    <button type="button" onclick="parseKeyboardInput('பால் 2 பாக்கெட் 50')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                        + பால் 2 pack ₹50
+                    </button>
+                    <button type="button" onclick="parseKeyboardInput('கொடுத்தது 500')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+                        கொடுத்தது ₹500
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="kb-mic-input" type="text" autocomplete="off"
+                    placeholder="இங்கே கீபோர்டு மைக் மூலம் பேசுங்கள் அல்லது டைப் செய்யவும் (Enter அழுத்தவும்)..."
+                    oninput="handleKeyboardInput(this.value)"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();commitKeyboardInput();}"
+                    class="flex-1 rounded-xl border-2 border-emerald-500/70 dark:border-emerald-500/50 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm sm:text-base font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button type="button" onclick="commitKeyboardInput()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">
+                    சேர் / Apply
+                </button>
+                <button type="button" onclick="clearKeyboardInput()" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                    Clear
+                </button>
+            </div>
+
+            <!-- Draft Confirmation Bar (when Auto-Add is off or editing) -->
+            <div id="draft-bar" class="hidden rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase text-emerald-800 dark:text-emerald-300">Draft Confirmation</span>
+                    <span id="draft-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">ITEM</span>
+                </div>
+                <div id="draft-item-fields" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input id="draft-name" type="text" placeholder="பொருள்" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-semibold">
+                    <input id="draft-qty" type="text" placeholder="அளவு (100 g / 2 pack)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-bold">
+                    <input id="draft-rate" type="number" min="0" step="0.01" placeholder="ரேட் (₹)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-bold">
+                </div>
+                <div id="draft-given-fields" class="hidden flex items-center gap-3">
+                    <label class="text-xs font-bold">கொடுத்த தொகை (₹):</label>
+                    <input id="draft-given" type="number" min="0" step="0.01" class="w-40 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-extrabold">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="confirmDraft()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">✓ Confirm</button>
+                    <button type="button" onclick="discardDraft()" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold">✕ Discard</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bill Builder & Receipt -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Builder (7 cols) -->
+            <section class="lg:col-span-7 space-y-5 no-print">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">கடை பெயர்</label>
+                            <input id="shop-name" type="text" value="வேலூர் Smart Khata" oninput="renderReceipt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">வாடிக்கையாளர்</label>
+                            <input id="cust-name" type="text" placeholder="பெயர்" oninput="renderReceipt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">மொபைல் நம்பர்</label>
+                            <input id="cust-phone" type="tel" inputmode="numeric" maxlength="15" placeholder="9876543210" oninput="renderReceipt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
+                            <p id="phone-hint" class="text-[10px] font-semibold text-slate-500 mt-1">91XXXXXXXXXX ஆக மாற்றப்படும்</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">தேதி</label>
+                            <input id="bill-date" type="date" onchange="renderReceipt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <!-- Strict Separate Columns -->
+                    <div class="grid grid-cols-12 gap-2 text-[11px] font-extrabold text-slate-500 uppercase px-2 pt-2">
+                        <div class="col-span-4">பொருள் (Item)</div>
+                        <div class="col-span-3">அளவு / கிராம்</div>
+                        <div class="col-span-2 text-right">ரேட் (₹)</div>
+                        <div class="col-span-2 text-right">மொத்த ரேட்</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    <div id="items-rows" class="space-y-2"></div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button type="button" onclick="addRow()" class="px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold">
+                            + வரி சேர்
+                        </button>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <select id="pay-status" onchange="onStatusSelect()" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold">
+                                <option value="PAID">Paid</option>
+                                <option value="PARTIAL">Partial</option>
+                                <option value="CREDIT">Credit</option>
+                            </select>
+                            <div class="flex items-center gap-2">
+                                <label for="given-amt" class="text-xs font-bold">கொடுத்தது (₹):</label>
+                                <input id="given-amt" type="number" min="0" step="0.01" value="0" oninput="renderReceipt()" class="w-28 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-extrabold text-right">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3.5">
+                            <p class="text-[11px] font-bold text-slate-500">Grand Total</p>
+                            <p id="sum-total" class="text-xl font-extrabold">₹0.00</p>
+                        </div>
+                        <div class="rounded-xl bg-slate-100 dark:bg-slate-800 p-3.5">
+                            <p class="text-[11px] font-bold text-slate-500">Amount Given</p>
+                            <p id="sum-given" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">₹0.00</p>
+                        </div>
+                        <div id="sum-diff-card" class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3.5 border border-emerald-200 dark:border-emerald-800">
+                            <p id="sum-diff-lbl" class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">மீதி (Change)</p>
+                            <p id="sum-diff" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">₹0.00</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons Including Direct PDF Download + Auto-Send -->
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        <button type="button" onclick="saveKhata()" class="px-3 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm">💾 சேமி</button>
+                        <button type="button" onclick="downloadBillPDF()" class="px-3 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm">⬇ PDF பதிவிறக்கு</button>
+                        <button type="button" onclick="shareBillPDFFile()" class="px-3 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm">📤 Share PDF</button>
+                        <button type="button" onclick="openPrintableReceipt()" class="px-3 py-3 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-bold text-xs sm:text-sm">🖨️ Print</button>
+                        <button type="button" onclick="resetBill()" class="px-3 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-bold text-xs sm:text-sm">↺ புதிய பில்</button>
+                    </div>
+
+                    <!-- Auto-Send Queue Card -->
+                    <div id="auto-send-queue" class="rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-3.5 text-xs space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span id="queue-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">QUEUE IDLE</span>
+                                <span id="queue-status-text" class="font-bold text-slate-700 dark:text-slate-200">PDF பதிவிறக்கியதும் Auto-Send Pipeline இயங்கும்.</span>
+                            </div>
+                            <a id="wa-fallback-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold">WhatsApp திற / அனுப்பு</a>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                            குறிப்பு: சர்வர் இல்லாத பிரவுசர் ஆப்பால் பயனர் தட்டாமல் பின்னணியில் நேரடியாக WhatsApp PDF அனுப்ப முடியாது; அதற்கு <strong>WhatsApp Business Cloud API</strong> தேவை. இங்கே PDF டவுன்லோட் ஆனதும் Share Sheet / WhatsApp சாட் தானாகத் திறக்கும்.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Receipt (5 cols) -->
+            <section id="print-shell" class="lg:col-span-5">
+                <div id="receipt-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="text-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-3">
+                        <h2 id="rc-shop" class="text-lg font-extrabold">வேலூர் Smart Khata</h2>
+                        <p id="rc-meta" class="text-xs text-slate-500 mt-0.5"></p>
+                    </div>
+
+                    <table class="w-full text-xs sm:text-sm border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500">
+                                <th class="text-left py-2">பொருள்</th>
+                                <th class="text-left py-2">அளவு</th>
+                                <th class="text-right py-2">ரேட்</th>
+                                <th class="text-right py-2">மொத்தம்</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rc-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+
+                    <div class="border-t border-dashed border-slate-300 dark:border-slate-700 pt-3 space-y-1.5 text-sm">
+                        <div class="flex justify-between font-bold">
+                            <span>மொத்த ரேட் (Grand Total)</span>
+                            <span id="rc-total">₹0.00</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-emerald-700 dark:text-emerald-400">
+                            <span>கொடுத்தது (Given)</span>
+                            <span id="rc-given">₹0.00</span>
+                        </div>
+                        <div class="flex justify-between text-base font-extrabold pt-1.5 border-t border-slate-200 dark:border-slate-800">
+                            <span id="rc-diff-lbl">மீதி (Change)</span>
+                            <span id="rc-diff">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Khata Ledger -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-base sm:text-lg font-extrabold">கடன் பதிவேடு (Khata Ledger)</h2>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="setFilter('ALL')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white">All</button>
+                    <button type="button" onclick="setFilter('CREDIT')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Credit</button>
+                    <button type="button" onclick="setFilter('PARTIAL')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Partial</button>
+                    <button type="button" onclick="setFilter('PAID')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Paid</button>
+                    <button type="button" onclick="downloadLedgerPDF()" class="px-3 py-1.5 rounded-xl bg-teal-700 text-white text-xs font-bold">⬇ பட்டியல் PDF</button>
+                    <button type="button" onclick="exportJSON()" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">JSON Export</button>
+                    <label class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer">
+                        JSON Import
+                        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+            <div id="ledger-list" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden"></div>
+        </section>
+
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'smart_khata_keyboard_mic_ledger_v1';
+
+        const state = {
+            draft: null,
+            filter: 'ALL',
+            history: [],
+            rows: [],
+            ledger: loadLedger(),
+            typingTimer: null
+        };
+
+        function loadLedger() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+            catch (e) { return []; }
+        }
+
+        function persistLedger() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.ledger)); }
+            catch (e) { showToast('Storage error.', 'error'); }
+        }
+
+        function init() {
+            document.getElementById('bill-date').value = new Date().toISOString().split('T')[0];
+            renderRows();
+            renderReceipt();
+            renderLedger();
+        }
+
+        function toggleTheme() {
+            const h = document.documentElement;
+            h.classList.toggle('dark');
+            h.classList.toggle('light');
+        }
+
+        // Normalize Indian 10-digit / 0-prefixed / 91-prefixed numbers to 91XXXXXXXXXX
+        function normalizeIndianPhone(raw) {
+            const digits = String(raw || '').replace(/\D/g, '');
+            if (digits.length === 10) return '91' + digits;
+            if (digits.length === 12 && digits.startsWith('91')) return digits;
+            if (digits.length === 11 && digits.startsWith('0')) return '91' + digits.slice(1);
+            return '';
+        }
+
+        function updatePhoneHint() {
+            const raw = document.getElementById('cust-phone').value;
+            const norm = normalizeIndianPhone(raw);
+            const hint = document.getElementById('phone-hint');
+            if (!raw.trim()) {
+                hint.textContent = '91XXXXXXXXXX ஆக மாற்றப்படும்';
+                hint.className = 'text-[10px] font-semibold text-slate-500 mt-1';
+                return '';
+            }
+            if (norm) {
+                hint.textContent = `Ready: +${norm}`;
+                hint.className = 'text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mt-1';
+            } else {
+                hint.textContent = 'சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்';
+                hint.className = 'text-[10px] font-bold text-rose-600 dark:text-rose-400 mt-1';
+            }
+            return norm;
+        }
+
+        function handleKeyboardInput(val) {
+            if (state.typingTimer) clearTimeout(state.typingTimer);
+            if (!document.getElementById('chk-autoadd').checked) return;
+            // Wait briefly for Gboard voice-typing bursts before committing
+            if (/\d/.test(val)) {
+                state.typingTimer = setTimeout(() => {
+                    commitKeyboardInput();
+                }, 1400);
+            }
+        }
+
+        function commitKeyboardInput() {
+            if (state.typingTimer) { clearTimeout(state.typingTimer); state.typingTimer = null; }
+            const input = document.getElementById('kb-mic-input');
+            const text = input.value.trim();
+            if (!text) return;
+            parseKeyboardInput(text);
+            input.value = '';
+        }
+
+        function clearKeyboardInput() {
+            if (state.typingTimer) { clearTimeout(state.typingTimer); state.typingTimer = null; }
+            document.getElementById('kb-mic-input').value = '';
+        }
+
+        function parseKeyboardInput(raw) {
+            const text = (raw || '').trim();
+            if (!text) return;
+            const lower = text.toLowerCase();
+            const nums = (text.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+            const isGiven = lower.includes('கொடுத்தது') || lower.includes('கொடுத்தேன்') || lower.includes('given') || lower.includes('cash');
+
+            if (isGiven && nums.length) {
+                state.draft = { type: 'GIVEN', given: nums[nums.length - 1] };
+            } else if (nums.length) {
+                const uMatch = text.match(/(\d+(?:\.\d+)?)\s*(கிராம்|grams?|g|கிலோ|kg|மில்லி|ml|லிட்டர்|l|பாக்கெட்|pack|packet|pcs|piece)/i);
+                let qtyText = '1 pcs';
+                let qtyFactor = 1;
+                let rate = nums[nums.length - 1];
+                if (uMatch) {
+                    const v = Number(uMatch[1]);
+                    const u = uMatch[2].toLowerCase();
+                    if (u.startsWith('கிராம்') || u.startsWith('gram') || u === 'g') qtyText = `${v} g`;
+                    else if (u.startsWith('கிலோ') || u === 'kg') qtyText = `${v} kg`;
+                    else if (u.startsWith('பாக்கெட்') || u.startsWith('pack')) { qtyText = `${v} pack`; qtyFactor = Math.max(1, v); }
+                    else { qtyText = `${v} ${u}`; qtyFactor = Math.max(1, v); }
+                    if (nums.length >= 2) rate = nums[nums.length - 1];
+                } else if (nums.length >= 2) {
+                    qtyText = `${nums[0]} pcs`;
+                    qtyFactor = Math.max(1, nums[0]);
+                    rate = nums[1];
+                }
+                const name = text
+                    .replace(/(\d+(?:\.\d+)?)\s*(கிராம்|grams?|g|கிலோ|kg|மில்லி|ml|லிட்டர்|l|பாக்கெட்|pack|packet|pcs|piece)/gi, ' ')
+                    .replace(/\d+(?:\.\d+)?/g, ' ')
+                    .replace(/(ரூபாய்|ரூ|rs|inr)/gi, ' ')
+                    .replace(/\s+/g, ' ').trim() || 'Item';
+                state.draft = { type: 'ITEM', name, qtyText, qtyFactor, rate };
+            } else {
+                showToast('விலை/எண் கிடைக்கவில்லை.', 'error');
+                return;
+            }
+
+            populateDraftInputs();
+            if (document.getElementById('chk-autoadd').checked) {
+                confirmDraft();
+            } else {
+                document.getElementById('draft-bar').classList.remove('hidden');
+            }
+        }
+
+        function populateDraftInputs() {
+            const bar = document.getElementById('draft-bar');
+            const itemF = document.getElementById('draft-item-fields');
+            const givenF = document.getElementById('draft-given-fields');
+            if (state.draft.type === 'GIVEN') {
+                document.getElementById('draft-badge').textContent = 'GIVEN';
+                itemF.classList.add('hidden');
+                givenF.classList.remove('hidden');
+                document.getElementById('draft-given').value = state.draft.given;
+            } else {
+                document.getElementById('draft-badge').textContent = 'ITEM';
+                givenF.classList.add('hidden');
+                itemF.classList.remove('hidden');
+                document.getElementById('draft-name').value = state.draft.name;
+                document.getElementById('draft-qty').value = state.draft.qtyText;
+                document.getElementById('draft-rate').value = state.draft.rate;
+            }
+            bar.classList.remove('hidden');
+        }
+
+        function confirmDraft() {
+            if (!state.draft) return;
+            pushHistory();
+            if (state.draft.type === 'GIVEN') {
+                const given = Math.max(0, Number(document.getElementById('draft-given').value) || 0);
+                document.getElementById('given-amt').value = given.toFixed(2);
+                renderReceipt();
+                showToast(`கொடுத்தது ₹${given.toFixed(0)} சேர்க்கப்பட்டது.`, 'ok');
+            } else {
+                const name = document.getElementById('draft-name').value.trim() || 'Item';
+                const qtyText = document.getElementById('draft-qty').value.trim() || '1 pcs';
+                const rate = Math.max(0, Number(document.getElementById('draft-rate').value) || 0);
+                const pm = qtyText.match(/^(\d+(?:\.\d+)?)\s*(pack|packet|பாக்கெட்|pcs|piece)/i);
+                const qtyFactor = pm ? Math.max(1, Number(pm[1])) : 1;
+                state.rows.push({ name, qtyText, qtyFactor, rate, lineTotal: qtyFactor * rate });
+                renderRows();
+                renderReceipt();
+                showToast(`${name} சேர்க்கப்பட்டது.`, 'ok');
+            }
+            discardDraft();
+        }
+
+        function discardDraft() {
+            state.draft = null;
+            document.getElementById('draft-bar').classList.add('hidden');
+        }
+
+        function pushHistory() {
+            state.history.push({ rows: JSON.parse(JSON.stringify(state.rows)), given: document.getElementById('given-amt').value });
+            if (state.history.length > 30) state.history.shift();
+        }
+
+        function undoLast() {
+            const prev = state.history.pop();
+            if (!prev) { showToast('Undo செய்ய எதுவும் இல்லை.', 'error'); return; }
+            state.rows = prev.rows;
+            document.getElementById('given-amt').value = prev.given;
+            renderRows();
+            renderReceipt();
+            showToast('Undone.', 'ok');
+        }
+
+        function addRow() {
+            pushHistory();
+            state.rows.push({ name: '', qtyText: '1 pcs', qtyFactor: 1, rate: 0, lineTotal: 0 });
+            renderRows();
+            renderReceipt();
+        }
+
+        function removeRow(i) {
+            pushHistory();
+            state.rows.splice(i, 1);
+            renderRows();
+            renderReceipt();
+        }
+
+        function renderRows() {
+            const wrap = document.getElementById('items-rows');
+            wrap.innerHTML = '';
+            if (!state.rows.length) {
+                wrap.innerHTML = `<p class="text-xs text-slate-500 py-2">கீபோர்டு மைக் மூலம் பொருள் சொல்லவும் அல்லது "+ வரி சேர்" அழுத்தவும்.</p>`;
+                return;
+            }
+            state.rows.forEach((r, i) => {
+                const div = document.createElement('div');
+                div.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/70 p-2 rounded-xl border border-slate-200 dark:border-slate-700';
+                div.innerHTML = `
+                    <input type="text" value="${esc(r.name)}" oninput="state.rows[${i}].name=this.value;renderReceipt()" class="col-span-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs sm:text-sm font-semibold">
+                    <input type="text" value="${esc(r.qtyText)}" oninput="state.rows[${i}].qtyText=this.value;renderReceipt()" class="col-span-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs sm:text-sm font-bold">
+                    <input type="number" min="0" step="0.01" value="${r.rate}" oninput="recalc(${i},this.value)" class="col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs sm:text-sm font-bold text-right">
+                    <div class="col-span-2 text-right text-xs sm:text-sm font-extrabold">₹${Number(r.lineTotal || 0).toFixed(0)}</div>
+                    <button type="button" onclick="removeRow(${i})" class="col-span-1 text-rose-600 font-bold text-center">&times;</button>
+                `;
+                wrap.appendChild(div);
+            });
+        }
+
+        function recalc(i, rateVal) {
+            const r = state.rows[i];
+            if (!r) return;
+            r.rate = Math.max(0, Number(rateVal) || 0);
+            r.lineTotal = (Number(r.qtyFactor) || 1) * r.rate;
+            renderRows();
+            renderReceipt();
+        }
+
+        function totals() {
+            const total = state.rows.reduce((s, r) => s + (Number(r.lineTotal) || 0), 0);
+            const given = Math.max(0, Number(document.getElementById('given-amt').value) || 0);
+            const diff = given - total;
+            return { total, given, diff };
+        }
+
+        function onStatusSelect() {
+            const st = document.getElementById('pay-status').value;
+            const { total } = totals();
+            if (st === 'PAID') document.getElementById('given-amt').value = total.toFixed(2);
+            else if (st === 'CREDIT') document.getElementById('given-amt').value = '0';
+            renderReceipt();
+        }
+
+        function renderReceipt() {
+            const { total, given, diff } = totals();
+            const shop = document.getElementById('shop-name').value.trim() || 'Smart Khata';
+            const cust = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const date = document.getElementById('bill-date').value;
+            updatePhoneHint();
+
+            document.getElementById('sum-total').textContent = `₹${total.toFixed(2)}`;
+            document.getElementById('sum-given').textContent = `₹${given.toFixed(2)}`;
+            document.getElementById('rc-shop').textContent = shop;
+            document.getElementById('rc-meta').textContent = `${date || ''}${cust ? ' • ' + cust : ''}${phone ? ' (' + phone + ')' : ''}`;
+            document.getElementById('rc-total').textContent = `₹${total.toFixed(2)}`;
+            document.getElementById('rc-given').textContent = `₹${given.toFixed(2)}`;
+
+            const isDue = given < total;
+            const card = document.getElementById('sum-diff-card');
+            const lbl = document.getElementById('sum-diff-lbl');
+            const val = document.getElementById('sum-diff');
+            const rcLbl = document.getElementById('rc-diff-lbl');
+            const rcVal = document.getElementById('rc-diff');
+
+            if (isDue) {
+                const due = total - given;
+                card.className = 'rounded-xl bg-rose-50 dark:bg-rose-950/40 p-3.5 border border-rose-200 dark:border-rose-800';
+                lbl.className = 'text-[11px] font-bold text-rose-800 dark:text-rose-300';
+                lbl.textContent = 'பாக்கி (Due)';
+                val.className = 'text-xl font-extrabold text-rose-700 dark:text-rose-400';
+                val.textContent = `₹${due.toFixed(2)}`;
+                rcLbl.textContent = 'பாக்கி (Balance Due)';
+                rcVal.className = 'text-rose-700 dark:text-rose-400';
+                rcVal.textContent = `₹${due.toFixed(2)}`;
+            } else {
+                card.className = 'rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3.5 border border-emerald-200 dark:border-emerald-800';
+                lbl.className = 'text-[11px] font-bold text-emerald-800 dark:text-emerald-300';
+                lbl.textContent = 'மீதி (Change)';
+                val.className = 'text-xl font-extrabold text-emerald-700 dark:text-emerald-400';
+                val.textContent = `₹${diff.toFixed(2)}`;
+                rcLbl.textContent = 'மீதி (Change)';
+                rcVal.className = 'text-emerald-700 dark:text-emerald-400';
+                rcVal.textContent = `₹${diff.toFixed(2)}`;
+            }
+
+            const tbody = document.getElementById('rc-tbody');
+            tbody.innerHTML = '';
+            state.rows.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2 font-medium">${esc(r.name || 'Item')}</td>
+                    <td class="py-2 text-left text-slate-600 dark:text-slate-300">${esc(r.qtyText || '1 pcs')}</td>
+                    <td class="py-2 text-right">₹${Number(r.rate || 0).toFixed(0)}</td>
+                    <td class="py-2 text-right font-bold">₹${Number(r.lineTotal || 0).toFixed(0)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveKhata() {
+            const { total, given } = totals();
+            const due = Math.max(0, total - given);
+            let status = 'PAID';
+            if (due > 0 && given > 0) status = 'PARTIAL';
+            else if (due > 0 && given === 0) status = 'CREDIT';
+
+            state.ledger.unshift({
+                id: 'SK-' + Date.now().toString().slice(-6),
+                date: document.getElementById('bill-date').value,
+                customer: document.getElementById('cust-name').value.trim() || 'Walk-in',
+                phone: document.getElementById('cust-phone').value.trim(),
+                rows: JSON.parse(JSON.stringify(state.rows)),
+                total,
+                given,
+                due,
+                status
+            });
+            persistLedger();
+            renderLedger();
+            showToast('கடன் பதிவேட்டில் சேமிக்கப்பட்டது.', 'ok');
+        }
+
+        function setFilter(f) { state.filter = f; renderLedger(); }
+
+        function renderLedger() {
+            const wrap = document.getElementById('ledger-list');
+            const list = state.ledger.filter(e => state.filter === 'ALL' ? true : e.status === state.filter);
+            if (!list.length) {
+                wrap.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">பதிவுகள் இல்லை.</div>`;
+                return;
+            }
+            wrap.innerHTML = '';
+            list.forEach(e => {
+                const isPaid = Number(e.due) === 0;
+                const badgeClass = isPaid ? 'bg-emerald-100 text-emerald-800' : (e.status === 'PARTIAL' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+                const div = document.createElement('div');
+                div.className = 'p-4 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900';
+                div.innerHTML = `
+                    <div>
+                        <span class="font-extrabold text-sm">${esc(e.customer)}</span>
+                        <span class="ml-2 text-xs font-bold px-2 py-0.5 rounded-full ${badgeClass}">
+                            ${isPaid ? 'PAID' : e.status + ' ₹' + Number(e.due).toFixed(0)}
+                        </span>
+                        <p class="text-xs text-slate-500 mt-0.5">${esc(e.id)} • ${esc(e.date)} • Total ₹${Number(e.total).toFixed(0)}${e.phone ? ' • ' + esc(e.phone) : ''}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        ${e.phone ? `<button type="button" onclick="sendLedgerRowWhatsApp('${e.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold">WhatsApp அனுப்பு</button>` : ''}
+                        ${!isPaid ? `<button type="button" onclick="markPaid('${e.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Mark Paid</button>` : ''}
+                        <button type="button" onclick="deleteEntry('${e.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">Delete</button>
+                    </div>
+                `;
+                wrap.appendChild(div);
+            });
+        }
+
+        function markPaid(id) {
+            const e = state.ledger.find(x => x.id === id);
+            if (!e) return;
+            e.given = e.total;
+            e.due = 0;
+            e.status = 'PAID';
+            persistLedger();
+            renderLedger();
+        }
+
+        function deleteEntry(id) {
+            state.ledger = state.ledger.filter(x => x.id !== id);
+            persistLedger();
+            renderLedger();
+        }
+
+        function exportJSON() {
+            triggerDownload(new Blob([JSON.stringify(state.ledger, null, 2)], { type: 'application/json' }), 'smart-khata-ledger.json');
+        }
+
+        function importJSON(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (Array.isArray(parsed)) {
+                        state.ledger = parsed;
+                        persistLedger();
+                        renderLedger();
+                        showToast('Ledger imported.', 'ok');
+                    }
+                } catch (e) { showToast('Invalid JSON file.', 'error'); }
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadStandaloneHTML() {
+            const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), 'smart_khata_keyboard_mic.html');
+        }
+
+        // Pure client-side PDF 1.4 generator
+        function pdfSafe(str) {
+            return String(str || '')
+                .replace(/[^\x20-\x7E]/g, '*')
+                .replace(/\\/g, '\\\\')
+                .replace(/\(/g, '\\(')
+                .replace(/\)/g, '\\)');
+        }
+
+        function buildPDFBlob(lines) {
+            const ops = ['BT', '/F1 11 Tf', '40 780 Td', '16 TL'];
+            lines.forEach((ln, i) => {
+                if (i > 0) ops.push('T*');
+                ops.push(`(${pdfSafe(ln)}) Tj`);
+            });
+            ops.push('ET');
+            const stream = ops.join('\n');
+
+            const objs = [
+                '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+                '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+                '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj',
+                '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+                `5 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`
+            ];
+
+            let pdf = '%PDF-1.4\n';
+            const offsets = [0];
+            objs.forEach(o => { offsets.push(pdf.length); pdf += o + '\n'; });
+            const xref = pdf.length;
+            pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+            for (let i = 1; i <= objs.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+            pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+            return new Blob([pdf], { type: 'application/pdf' });
+        }
+
+        function buildBillLines() {
+            const { total, given, diff } = totals();
+            const shop = document.getElementById('shop-name').value.trim() || 'Smart Khata';
+            const cust = document.getElementById('cust-name').value.trim() || 'Walk-in';
+            const date = document.getElementById('bill-date').value || '';
+            const lines = [
+                'SMART KHATA - BILL RECEIPT',
+                `Shop: ${shop}`,
+                `Customer: ${cust} | Date: ${date}`,
+                '------------------------------------------------------------',
+                'Item                     Qty          Rate         Total'
+            ];
+            state.rows.forEach(r => {
+                const n = String(r.name || 'Item').slice(0, 22).padEnd(24, ' ');
+                const q = String(r.qtyText || '1 pcs').slice(0, 11).padEnd(13, ' ');
+                const rt = `Rs.${Number(r.rate || 0).toFixed(0)}`.padEnd(13, ' ');
+                const lt = `Rs.${Number(r.lineTotal || 0).toFixed(0)}`;
+                lines.push(`${n}${q}${rt}${lt}`);
+            });
+            lines.push('------------------------------------------------------------');
+            lines.push(`Grand Total : Rs.${total.toFixed(2)}`);
+            lines.push(`Amount Given: Rs.${given.toFixed(2)}`);
+            lines.push(given >= total ? `Change      : Rs.${diff.toFixed(2)}` : `Balance Due : Rs.${Math.abs(diff).toFixed(2)}`);
+            return lines;
+        }
+
+        function buildWhatsAppBillUrl(phone91, payload) {
+            const data = payload || (() => {
+                const { total, given, diff } = totals();
+                return {
+                    shop: document.getElementById('shop-name').value.trim() || 'Smart Khata',
+                    cust: document.getElementById('cust-name').value.trim() || 'Customer',
+                    date: document.getElementById('bill-date').value || '',
+                    rows: state.rows,
+                    total,
+                    given,
+                    diff
+                };
+            })();
+            const lines = [
+                `*${data.shop}* - Bill (${data.date})`,
+                `Customer: ${data.cust}`,
+                '---'
+            ];
+            (data.rows || []).forEach(r => {
+                lines.push(`${r.name || 'Item'} | ${r.qtyText || '1 pcs'} | Rate ₹${Number(r.rate || 0).toFixed(0)} | Total ₹${Number(r.lineTotal || 0).toFixed(0)}`);
+            });
+            lines.push('---');
+            lines.push(`Grand Total: ₹${Number(data.total || 0).toFixed(2)}`);
+            lines.push(`Given: ₹${Number(data.given || 0).toFixed(2)}`);
+            const diff = Number(data.diff || 0);
+            lines.push(diff >= 0 ? `Change: ₹${diff.toFixed(2)}` : `Balance Due: ₹${Math.abs(diff).toFixed(2)}`);
+            lines.push('(PDF downloaded - attach if not auto-shared)');
+            return `https://wa.me/${phone91}?text=${encodeURIComponent(lines.join('\n'))}`;
+        }
+
+        function setQueueStatus(pill, text, waUrl) {
+            document.getElementById('queue-pill').textContent = pill;
+            document.getElementById('queue-status-text').textContent = text;
+            const btn = document.getElementById('wa-fallback-btn');
+            if (waUrl) {
+                btn.href = waUrl;
+                btn.classList.remove('hidden');
+            } else {
+                btn.classList.add('hidden');
+            }
+        }
+
+        function downloadBillPDF() {
+            const blob = buildPDFBlob(buildBillLines());
+            const ok = triggerDownload(blob, 'smart-khata-bill.pdf');
+            if (!ok) openPrintableReceipt();
+            showToast('பில் PDF டவுன்லோட் செய்யப்பட்டது.', 'ok');
+
+            const phone91 = updatePhoneHint();
+            const autoSend = document.getElementById('chk-auto-send-pdf').checked;
+            if (!phone91) {
+                setQueueStatus('NO PHONE', 'PDF டவுன்லோட் ஆனது. Auto-Send-க்கு 10 இலக்க மொபைல் நம்பர் சேர்க்கவும்.', '');
+                return;
+            }
+
+            const waUrl = buildWhatsAppBillUrl(phone91);
+            setQueueStatus('QUEUED', `+${phone91} எண்ணுக்கு PDF Auto-Send தயார்.`, waUrl);
+
+            if (!autoSend) return;
+
+            const shop = document.getElementById('shop-name').value.trim() || 'Smart Khata';
+            const cust = document.getElementById('cust-name').value.trim() || 'Customer';
+            const pdfFile = new File([blob], 'smart-khata-bill.pdf', { type: 'application/pdf' });
+            let sharedFile = false;
+
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && navigator.share) {
+                navigator.share({
+                    title: 'Smart Khata Bill PDF',
+                    text: `${shop} Bill - ${cust}`,
+                    files: [pdfFile]
+                }).then(() => {
+                    sharedFile = true;
+                    setQueueStatus('SHARED PDF', `PDF Share Sheet திறந்தது (+${phone91}).`, waUrl);
+                }).catch(() => {});
+            }
+
+            const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+            if (win) {
+                setQueueStatus(sharedFile ? 'SENT + WA' : 'WA OPENED', `PDF டவுன்லோட் ஆனது; +${phone91} WhatsApp திறக்கப்பட்டது.`, waUrl);
+            } else {
+                setQueueStatus('POPUP BLOCKED', `PDF டவுன்லோட் ஆனது. கீழே உள்ள "WhatsApp திற / அனுப்பு" பொத்தானை அழுத்தவும்.`, waUrl);
+            }
+        }
+
+        async function shareBillPDFFile() {
+            const blob = buildPDFBlob(buildBillLines());
+            const pdfFile = new File([blob], 'smart-khata-bill.pdf', { type: 'application/pdf' });
+            const shop = document.getElementById('shop-name').value.trim() || 'Smart Khata';
+            const cust = document.getElementById('cust-name').value.trim() || 'Customer';
+            if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && navigator.share) {
+                try {
+                    await navigator.share({ title: 'Smart Khata Bill PDF', text: `${shop} Bill - ${cust}`, files: [pdfFile] });
+                    showToast('PDF Share Sheet திறந்தது.', 'ok');
+                    return;
+                } catch (e) {}
+            }
+            triggerDownload(blob, 'smart-khata-bill.pdf');
+            const phone91 = updatePhoneHint();
+            if (phone91) {
+                const waUrl = buildWhatsAppBillUrl(phone91);
+                setQueueStatus('READY', `PDF டவுன்லோட் ஆனது. +${phone91} WhatsApp திறக்கவும்.`, waUrl);
+                window.open(waUrl, '_blank', 'noopener,noreferrer');
+            } else {
+                showToast('PDF டவுன்லோட் ஆனது.', 'ok');
+            }
+        }
+
+        function sendLedgerRowWhatsApp(id) {
+            const e = state.ledger.find(x => x.id === id);
+            if (!e) return;
+            const phone91 = normalizeIndianPhone(e.phone);
+            if (!phone91) {
+                showToast('இந்தப் பதிவில் சரியான மொபைல் நம்பர் இல்லை.', 'error');
+                return;
+            }
+            const waUrl = buildWhatsAppBillUrl(phone91, {
+                shop: document.getElementById('shop-name').value.trim() || 'Smart Khata',
+                cust: e.customer,
+                date: e.date,
+                rows: e.rows || [],
+                total: e.total,
+                given: e.given,
+                diff: Number(e.given || 0) - Number(e.total || 0)
+            });
+            setQueueStatus('LEDGER WA', `+${phone91} எண்ணுக்கு WhatsApp பில் தயார்.`, waUrl);
+            const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+            if (!win) showToast('Popup தடுக்கப்பட்டது; Queue-ல் உள்ள WhatsApp பொத்தானை அழுத்தவும்.', 'error');
+        }
+
+        function downloadLedgerPDF() {
+            const lines = [
+                'SMART KHATA - KHATA LEDGER',
+                `Filter: ${state.filter}`,
+                '------------------------------------------------------------'
+            ];
+            const list = state.ledger.filter(e => state.filter === 'ALL' ? true : e.status === state.filter);
+            if (!list.length) lines.push('No ledger entries.');
+            else list.forEach(e => lines.push(`${e.id} | ${e.date} | ${e.customer} | Total Rs.${Number(e.total).toFixed(0)} | Due Rs.${Number(e.due).toFixed(0)} | ${e.status}`));
+
+            const ok = triggerDownload(buildPDFBlob(lines), 'smart-khata-ledger.pdf');
+            if (!ok) window.print();
+            showToast('பட்டியல் PDF டவுன்லோட் செய்யப்பட்டது.', 'ok');
+        }
+
+        function openPrintableReceipt() {
+            try {
+                const card = document.getElementById('receipt-card').outerHTML;
+                const win = window.open('', '_blank', 'width=420,height=640');
+                if (win) {
+                    win.document.write(`<!DOCTYPE html><html><head><title>Receipt</title><style>body{font-family:sans-serif;padding:16px}table{width:100%;border-collapse:collapse}th,td{padding:6px;border-bottom:1px solid #e2e8f0}</style></head><body>${card}<script>window.print();<\/script></body></html>`);
+                    win.document.close();
+                    return;
+                }
+            } catch (e) {}
+            window.print();
+        }
+
+        function triggerDownload(blob, filename) {
+            try {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function resetBill() {
+            pushHistory();
+            state.rows = [];
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-phone').value = '';
+            document.getElementById('given-amt').value = '0';
+            document.getElementById('pay-status').value = 'PAID';
+            discardDraft();
+            renderRows();
+            renderReceipt();
+        }
+
+        function showToast(msg, type = 'ok') {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.className = type === 'error'
+                ? 'rounded-xl px-4 py-3 text-sm font-semibold border flex items-center justify-between gap-3 no-print bg-rose-50 border-rose-200 text-rose-800'
+                : 'rounded-xl px-4 py-3 text-sm font-semibold border flex items-center justify-between gap-3 no-print bg-emerald-50 border-emerald-200 text-emerald-800';
+            t.classList.remove('hidden');
+        }
+
+        function hideToast() { document.getElementById('toast').classList.add('hidden'); }
+
+        function esc(s) {
+            const d = document.createElement('div');
+            d.textContent = s || '';
+            return d.innerHTML;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
